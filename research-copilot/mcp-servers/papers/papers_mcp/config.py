@@ -36,8 +36,6 @@ class Settings:
     write_root: Path = field(default_factory=lambda: Path(_env("RC_PAPERS_WRITE_ROOT") or os.getcwd()).resolve())
     max_pdf_bytes: int = field(default_factory=lambda: int(_float_env("RC_PAPERS_MAX_PDF_MB", 60) * 1024 * 1024))
     http_timeout_s: float = field(default_factory=lambda: _float_env("RC_PAPERS_HTTP_TIMEOUT_S", 30))
-    # Test hook: serve HTTP from recorded fixtures instead of the network.
-    fixture_dir: str = field(default_factory=lambda: _env("RC_PAPERS_FIXTURE_DIR"))
 
     @property
     def user_agent(self) -> str:

@@ -77,9 +77,6 @@ def _interleave(lists: list[list[Paper]]) -> list[Paper]:
 class PapersService:
     def __init__(self, settings: Settings | None = None, transport: httpx.AsyncBaseTransport | None = None) -> None:
         self.settings = settings or Settings()
-        if transport is None and self.settings.fixture_dir:
-            from .fixtures import FixtureTransport
-            transport = FixtureTransport(self.settings.fixture_dir)
         self.http = HttpClient(self.settings, transport)
         self.openalex = OpenAlex(self.http)
         self.arxiv = Arxiv(self.http)
