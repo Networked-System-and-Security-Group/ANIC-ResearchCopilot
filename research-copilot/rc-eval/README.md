@@ -38,25 +38,18 @@ $PY -m rc_eval blind make --items items.jsonl --out review/                     
 $PY -m rc_eval blind score --key review/key.json --ratings review/ratings-*.csv
 $PY -m rc_eval timing make /path/to/topic-workspace --n 20 --out timing/         # 研究者核验时间：计时任务表
 $PY -m rc_eval timing score timing/tasks.csv
-$PY -m rc_eval first --out /tmp/rc-first                                         # 合成数据上的框架检验
 ```
 
 人工流程（`rc_eval/human.py`）：程序只准备材料并统计人填写的结果，不代填任何判断。专家盲评把两个来源（本系统与对照）的问题卡或想法以 A/B 随机顺序呈现，评分表按 1–5 分评清晰度、可研究性、新颖性并选出更好的一个，密钥由组织者保管；统计各来源均分与置信区间、胜率、多位评审的一致率。核验计时从综述与已核验回答中抽取带证据的句子，交替分配到“使用证据视图”与“只用 PDF”两种条件，研究者记录起止时间与结论；统计两种条件下每句用时的中位数与 P90、加速比、与程序结论的一致率。
 
-第一份结果：`first-results/2026-11-16-synthetic/`（合成样例 + 脚本化模型，只检验框架能运行并产出结果，不代表系统效果）。
 
 `run` 的结果写到 `results/<run-id>/`：`meta.json`、`cases.jsonl`、`summary.json`、`report.md`，以及运行中构建的研究工作区 `work/`。E1 的文本答案先做程序匹配，不匹配时由 critic 角色判定（`--no-judge` 只用程序匹配）。
 
 ## 数据集
 
-`datasets/samples/` 是合成样例（`make_corpus.py` 生成三篇带表格的小论文），只用于检验框架本身，不是评测数据。真实评测集放在 `datasets/E1/` … `datasets/E6/`，格式与样例相同；PDF 路径相对于 JSONL 文件。标注规范：
+本仓库不附带评测数据；请按下方格式自备 `datasets/E1/` … `datasets/E6/`。
 
 - 证据位置写原文短句（逐字）或“表格题注片段 + 行头片段 + 列头片段”；
 - 标准参考文献取已有综述的参考文献列表；跨学科课题至少 5 个（含非计算机方向）；
 - 单个用例不用于推断整体效果；对外报告时引用运行 ID。
 
-## 测试
-
-```bash
-../.venv/bin/python -m pytest -q
-```

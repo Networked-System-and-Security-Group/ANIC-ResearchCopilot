@@ -6,7 +6,6 @@
     python -m rc_eval loop <workspace> [<workspace> …] [--rerun X-0001]          # E11 trials, reproduction, traceability, rerun
     python -m rc_eval blind make|score …                                      # expert blind review (human.py)
     python -m rc_eval timing make|score …                                     # researcher verification time (human.py)
-    python -m rc_eval first --out first-results/<dir>                         # framework check on synthetic data
 
 `run` needs the model gateway (RC_LLM_BASE_URL / RC_LLM_API_KEY / RC_LLM_MODELS) for every set except E2,
 E4 and E5; E5 also needs network access to the literature APIs."""
@@ -106,8 +105,6 @@ def main(argv: Optional[list[str]] = None) -> int:
     tmk.add_argument("--seed", type=int, default=7)
     tsc = ts.add_parser("score")
     tsc.add_argument("tasks")
-    fr = sub.add_parser("first", help="run the S8 measures on synthetic data with a scripted model (framework check only)")
-    fr.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "loop":
         from .loop import loop_report, rerun
@@ -123,10 +120,6 @@ def main(argv: Optional[list[str]] = None) -> int:
         from .human import timing_make, timing_score
         res = timing_make(a.workspace, a.out, a.n, a.seed) if a.action == "make" else timing_score(a.tasks)
         print(json.dumps(res, ensure_ascii=False, indent=2))
-        return 0
-    if a.cmd == "first":
-        from .first import first_results
-        print(json.dumps(first_results(a.out), ensure_ascii=False, indent=2)[:4000])
         return 0
     if a.cmd == "validate":
         cases = load(a.set, a.data)

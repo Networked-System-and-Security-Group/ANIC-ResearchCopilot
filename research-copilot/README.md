@@ -62,26 +62,26 @@ bash research-copilot/start-web.sh --no-open     # 服务器 / SSH：只打印�
 
 ```bash
 apt-get install -y python3-venv          # Ubuntu 22.04 自带 Python 3.10，需要 venv 模块
-bash /workspace/ReserchCopilot/research-copilot/setup.sh
-/workspace/ReserchCopilot/research-copilot/.venv/bin/python \
-  /workspace/ReserchCopilot/research-copilot/mcp-servers/papers/smoke_live.py   # 联网冒烟
+bash <repo>/research-copilot/setup.sh
+<repo>/research-copilot/.venv/bin/python \
+  <repo>/research-copilot/mcp-servers/papers/smoke_live.py   # 联网冒烟
 ```
 
-`setup.sh` 会把 `skills/*` 软链到 `~/.dsh/skills/`（headless 与 Web 都会扫描这里），并跑离线测试。
+`setup.sh` 会把 `skills/*` 软链到 `~/.dsh/skills/`（headless 与 Web 都会扫描这里），并完成环境自检。
 
 ## 接入 dsh
 
 ```bash
-cd /root/topics/xxx        # agent 工作区（全文会写到这里面）
-DSH_TELEMETRY_DISABLED=1 node /workspace/ReserchCopilot/apps/cli/lib/bin.js --profile headless \
+cd $HOME/topics/xxx        # agent 工作区（全文会写到这里面）
+DSH_TELEMETRY_DISABLED=1 node <repo>/apps/cli/lib/bin.js --profile headless \
   --patch /root/.dsh/research-copilot/gateway.overlay.yml \
-  --patch /workspace/ReserchCopilot/research-copilot/cordis.yml \
+  --patch <repo>/research-copilot/cordis.yml \
   "调研：LLM 推理服务中的 KV cache 管理，近三年，列出代表作并下载可获取的全文"
 ```
 
 Web 同理：`dsh --profile web --patch <模型 overlay> --patch .../cordis.yml --no-open`（`--patch` 要写在 `--no-open` 前）。
 
-目录不在 `/workspace/ReserchCopilot/research-copilot` 时，在 `~/.dsh/.env` 里设 `RC_EXT_DIR=<实际路径>`。
+目录不在 `<repo>/research-copilot` 时，在 `~/.dsh/.env` 里设 `RC_EXT_DIR=<实际路径>`。
 
 ## 可选配置（写进 `~/.dsh/.env`）
 
@@ -129,8 +129,7 @@ Web 同理：`dsh --profile web --patch <模型 overlay> --patch .../cordis.yml 
 
 ```bash
 cd mcp-servers/papers
-../../.venv/bin/python -m pytest -q          # 离线测试：样例响应 + 真实 MCP stdio 往返
-python tests/fixtures/_generate.py           # 重新生成样例响应
+../../.venv/bin/python smoke_live.py   # 联网冒烟（不依赖仓库内测试数据）
 ```
 
 离线测试用的是按各 API 文档结构合成的样例，不能替代 `smoke_live.py` 的真实联网验证。

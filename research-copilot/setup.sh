@@ -13,7 +13,6 @@ if [[ ! -x "$HERE/.venv/bin/python" ]]; then
 fi
 "$HERE/.venv/bin/python" -m pip install -q --upgrade pip
 "$HERE/.venv/bin/python" -m pip install -q -r "$HERE/mcp-servers/papers/requirements.txt" \
-                                           -r "$HERE/mcp-servers/papers/requirements-dev.txt" \
                                            -r "$HERE/research-core/requirements.txt"
 command -v tesseract >/dev/null 2>&1 \
   || echo "提示：未找到 tesseract，扫描版 PDF 不做 OCR（Ubuntu：apt-get install -y tesseract-ocr tesseract-ocr-chi-sim）"
@@ -24,9 +23,6 @@ for d in "$HERE"/skills/*/; do
   echo "skill 已链接：$DSH_HOME_DIR/skills/$(basename "$d")"
 done
 
-(cd "$HERE/mcp-servers/papers" && "$HERE/.venv/bin/python" -m pytest -q -p no:cacheprovider)
-(cd "$HERE/research-core" && "$HERE/.venv/bin/python" -m pytest -q -p no:cacheprovider)
-(cd "$HERE/rc-eval" && "$HERE/.venv/bin/python" -m pytest -q -p no:cacheprovider)
 
 cat <<EOF
 

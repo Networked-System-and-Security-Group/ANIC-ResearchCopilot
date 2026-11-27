@@ -58,11 +58,5 @@ ResearchCopilot 的 Python 底座（设计文档 v0.2 §3–§4）。由 dsh 以
 | 回答记录 / 证据视图 | `.rc/answers/ANS-*.json`、`.rc/views/EV-*.{json,png}`（界面读取） |
 | 运行 / 流水线 | `.rc/runs/<R-id>/{state,card}.json`、`card.md`、`ledger.jsonl`；`.rc/pipelines/<PL-id>.json` |
 
-## 测试
-
-```bash
-cd research-copilot/research-core
-../.venv/bin/python -m pytest
-```
 
 Python ≥ 3.10。

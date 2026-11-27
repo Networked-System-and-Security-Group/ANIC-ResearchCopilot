@@ -2,10 +2,10 @@
 #
 # 用法（叠在模型配置之后，--patch 可重复，且要写在 --no-open 等应用参数之前）：
 #   dsh --profile headless \
-#     --patch /root/.dsh/research-copilot/gateway.overlay.yml \
-#     --patch /workspace/ReserchCopilot/research-copilot/cordis.yml "任务"
+#     --patch ~/.dsh/research-copilot/gateway.overlay.yml \
+#     --patch <repo>/research-copilot/cordis.yml "任务"
 #
-# 目录位置默认 /workspace/ReserchCopilot/research-copilot；放在别处时设置环境变量 RC_EXT_DIR
+# 目录位置默认 <repo>/research-copilot；放在别处时设置环境变量 RC_EXT_DIR
 # （可写进 ~/.dsh/.env）。可选密钥 S2_API_KEY / OPENALEX_API_KEY 也放 ~/.dsh/.env：名字含 KEY 的变量
 # 不会自动传给子进程，所以下面显式转交。
 - insert:
@@ -14,9 +14,9 @@
       config:
         serverName: papers
         transport: stdio
-        command: !!js "(process.env.RC_EXT_DIR || '/workspace/ReserchCopilot/research-copilot') + '/.venv/bin/python'"
+        command: !!js "(process.env.RC_EXT_DIR || (process.cwd() + '/research-copilot')) + '/.venv/bin/python'"
         args:
-          - !!js "(process.env.RC_EXT_DIR || '/workspace/ReserchCopilot/research-copilot') + '/mcp-servers/papers/server.py'"
+          - !!js "(process.env.RC_EXT_DIR || (process.cwd() + '/research-copilot')) + '/mcp-servers/papers/server.py'"
         # 服务器工作目录 = agent 工作区；fetch_fulltext 只能写到这个目录之内。
         cwd: !!js process.cwd()
         # 下载并解析 PDF、arXiv 3 秒限速、S2 429 重试都可能超过默认的 60 秒。
@@ -33,7 +33,7 @@
       config:
         serverName: rc
         transport: stdio
-        command: !!js "(process.env.RC_EXT_DIR || '/workspace/ReserchCopilot/research-copilot') + '/.venv/bin/python'"
+        command: !!js "(process.env.RC_EXT_DIR || (process.cwd() + '/research-copilot')) + '/.venv/bin/python'"
         args:
           - -m
           - research_core.mcp.corpus_server
@@ -43,8 +43,8 @@
           ({
             ...Object.fromEntries(Object.entries(process.env)
               .filter(([k, v]) => typeof v === 'string' && /^(RC_|S2_API_KEY$|OPENALEX_API_KEY$)/.test(k))),
-            PYTHONPATH: (process.env.RC_EXT_DIR || '/workspace/ReserchCopilot/research-copilot') + '/research-core',
-            RC_PAPERS_DIR: (process.env.RC_EXT_DIR || '/workspace/ReserchCopilot/research-copilot') + '/mcp-servers/papers',
+            PYTHONPATH: (process.env.RC_EXT_DIR || (process.cwd() + '/research-copilot')) + '/research-core',
+            RC_PAPERS_DIR: (process.env.RC_EXT_DIR || (process.cwd() + '/research-copilot')) + '/mcp-servers/papers',
           })
 
     # research-core 实验服务器（实验契约、沙箱调试命令、运行与谱系、指标登记、运行差异：mcp__rcx__rc_exp_*）。
@@ -55,7 +55,7 @@
       config:
         serverName: rcx
         transport: stdio
-        command: !!js "(process.env.RC_EXT_DIR || '/workspace/ReserchCopilot/research-copilot') + '/.venv/bin/python'"
+        command: !!js "(process.env.RC_EXT_DIR || (process.cwd() + '/research-copilot')) + '/.venv/bin/python'"
         args:
           - -m
           - research_core.mcp.exp_server
@@ -65,5 +65,5 @@
           ({
             ...Object.fromEntries(Object.entries(process.env)
               .filter(([k, v]) => typeof v === 'string' && /^(RC_|S2_API_KEY$|OPENALEX_API_KEY$)/.test(k))),
-            PYTHONPATH: (process.env.RC_EXT_DIR || '/workspace/ReserchCopilot/research-copilot') + '/research-core',
+            PYTHONPATH: (process.env.RC_EXT_DIR || (process.cwd() + '/research-copilot')) + '/research-core',
           })

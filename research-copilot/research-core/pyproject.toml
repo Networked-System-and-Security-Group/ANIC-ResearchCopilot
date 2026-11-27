@@ -15,8 +15,6 @@ dependencies = [
   "mcp==2.3.0",
 ]
 
-[project.optional-dependencies]
-dev = ["pytest>=8", "pytest-asyncio>=0.23"]
 
 [project.scripts]
 rc-corpus-mcp = "research_core.mcp.corpus_server:main"

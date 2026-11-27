@@ -1,3 +1,0 @@
-{"id": "e3-1", "corpus": [{"pdf": "corpus/fastattn.pdf"}], "sentence": "FastAttn 在 ImageNet 上达到 78.4% 的 top-1 准确率。", "cites": [{"paper": 0, "table_caption": "Results on ImageNet", "row": "FastAttn", "col": "Acc"}], "label": "supported"}
-{"id": "e3-2", "corpus": [{"pdf": "corpus/fastattn.pdf"}], "sentence": "FastAttn 在 ImageNet 上达到 80.1% 的 top-1 准确率。", "cites": [{"paper": 0, "table_caption": "Results on ImageNet", "row": "FastAttn", "col": "Acc"}], "label": "unsupported", "note": "数字不符"}
-{"id": "e3-3", "corpus": [{"pdf": "corpus/fastattn.pdf"}], "sentence": "Linformer 在 ImageNet 上的准确率为 74.1%。", "cites": [{"paper": 0, "quote": "Prior work such as Linformer reports 74.1% accuracy on ImageNet"}], "label": "supported"}
