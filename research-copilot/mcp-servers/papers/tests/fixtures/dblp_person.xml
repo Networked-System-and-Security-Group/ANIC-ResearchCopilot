@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="US-ASCII"?>
+<dblpperson name="Tri Dao" pid="220/3289" n="2">
+<person key="homepages/220/3289" mdate="2024-01-01"><author pid="220/3289">Tri Dao</author></person>
+<r><article key="journals/corr/abs-2307-08691" mdate="2023-07-20" publtype="informal">
+<author pid="220/3289">Tri Dao</author>
+<title>FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning.</title>
+<journal>CoRR</journal><volume>abs/2307.08691</volume><year>2023</year>
+<ee type="oa">https://doi.org/10.48550/arXiv.2307.08691</ee>
+</article></r>
+<r><inproceedings key="conf/nips/DaoFERR22" mdate="2023-08-28">
+<author pid="220/3289">Tri Dao</author><author pid="1/1">Daniel Y. Fu</author>
+<title>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness.</title>
+<year>2022</year><booktitle>NeurIPS</booktitle>
+</inproceedings></r>
+</dblpperson>

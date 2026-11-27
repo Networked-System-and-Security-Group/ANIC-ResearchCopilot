@@ -1,0 +1,74 @@
+graph: idea
+version: 1
+mode: idea
+title: 研究构思
+budget_depth: standard
+shares: {I0-context: 0.1, I1-diverge: 0.2, I2-blueprint: 0.2, I3-novelty: 0.2, I4-review: 0.12, I5-rank: 0.08, I6-write: 0.08, I7-handoff: 0.02}
+degradable: [I4-review]
+stages:
+  - id: I0-context
+    type: pipeline
+    title: 语境
+    pipeline: idea_context
+    addresses: [CH5]
+    goal: 载入缺口、冲突、矩阵；没有综述时跑 quick 档子集生成缺口候选
+    outputs: [ideas/context.json]
+    gates: [min_gaps]
+  - id: I1-diverge
+    type: pipeline
+    title: 发散与初筛
+    pipeline: idea_lenses
+    addresses: [CH10]
+    goal: 六种视角并行生成种子并去重、快速打分
+    outputs: [ideas/seeds.jsonl]
+    gates: [seeds_have_sources]
+  - id: I2-blueprint
+    type: pipeline
+    title: 蓝图
+    pipeline: idea_blueprint
+    addresses: [CH10]
+    goal: 为每个候选写 IdeaPlan 并做结构检查
+    outputs: [ideas/ideas.jsonl]
+    gates: [plans_structured]
+  - id: I3-novelty
+    type: pipeline
+    title: 新颖性核查
+    pipeline: novelty
+    addresses: [CH10]
+    goal: 最近邻工作对照表；已被做过的淘汰或转向
+    outputs: [ideas/<iid>/contrast.json]
+    gates: [novelty_checked]
+  - id: I4-review
+    type: pipeline
+    title: 评审
+    pipeline: idea_review
+    addresses: [CH10]
+    goal: 跨部分检查，意见映射到字段，定点改写 1–2 轮
+    outputs: [ideas/<iid>/review.json]
+    gates: [no_high_severity]
+    max_rounds: 2
+  - id: I5-rank
+    type: pipeline
+    title: 排序
+    pipeline: idea_tournament
+    addresses: [CH10]
+    goal: 评分口径 + 换位成对锦标赛；可选试跑：rc_pipeline_start(kind="idea_trial") 为前 k 个想法登记 A 级最小证伪实验，实现并运行后 idea_trial(collect=true) 收集结果（无执行环境时记为未试跑，不阻塞）；选择决策卡显示试跑结果
+    outputs: [ideas/ranking.json]
+    gates: [ranking_exists]
+    checkpoint: {policies: [guided, standard, autonomous], ask: 请选择要推进的想法, nature: [direction], proposal: ideas.selection}
+  - id: I6-write
+    type: pipeline
+    title: 成文
+    pipeline: idea_write
+    addresses: [CH3]
+    goal: 按论证链写 idea.md；论断带引用；观察不写成结果
+    outputs: [ideas/<iid>/idea.md]
+    gates: [idea_doc_checked]
+  - id: I7-handoff
+    type: agent
+    title: 交接
+    goal: 被选中的想法 → 最小证伪实验的 ExperimentSpec 草稿 → rc_handoff 到实验模式
+    outputs: [handoff]
+    gates: [handoff_exists]
+finalize: assemble_ideas
+anytime_levels: {D1-seeds: I1-diverge, D2-plans: I2-blueprint, D3-checked: I3-novelty, D4-ranked: I5-rank, D5-written: I6-write}

@@ -1,0 +1,2 @@
+{"id": "e10-1", "before": {"question": "长序列注意力怎么省显存"}, "after": {"object": "长序列 Transformer 的注意力层", "question": "在 16k 以上序列长度下，能否在显存不超过分块注意力的前提下保持精度？", "scope": "单卡训练；2019 年以后的方法", "criteria": "峰值显存与准确率", "nearest": [{"ref": "P-0002", "title": "Tiled Attention", "difference": "只优化 IO"}]}}
+{"id": "e10-2", "before": {"question": "想做多模态检索", "object": "图文检索"}, "after": {"object": "图文检索", "question": "细粒度对齐能否提升长尾类别召回？", "scope": "", "criteria": "Recall@10", "nearest": []}}

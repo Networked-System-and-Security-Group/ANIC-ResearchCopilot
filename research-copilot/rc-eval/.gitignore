@@ -1,0 +1,3 @@
+results/*
+!results/README.md
+__pycache__/

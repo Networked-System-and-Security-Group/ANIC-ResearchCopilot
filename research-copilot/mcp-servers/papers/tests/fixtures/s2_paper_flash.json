@@ -1,0 +1,64 @@
+{
+ "paperId": "87c5b281fa43e6f27191b20a8dd694eda1126336",
+ "corpusId": 249151871,
+ "externalIds": {
+  "CorpusId": 249151871,
+  "ArXiv": "2205.14135",
+  "DBLP": "conf/nips/DaoFERR22"
+ },
+ "url": "https://www.semanticscholar.org/paper/87c5b281fa43e6f27191b20a8dd694eda1126336",
+ "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+ "abstract": "Transformers are slow and memory-hungry on long sequences, since the time and memory complexity of self-attention are quadratic in sequence length. We argue that a missing principle is making attention algorithms IO-aware.",
+ "venue": "Neural Information Processing Systems",
+ "publicationVenue": {
+  "id": "v1",
+  "name": "Neural Information Processing Systems",
+  "type": "conference"
+ },
+ "year": 2022,
+ "publicationDate": "2022-05-27",
+ "referenceCount": 60,
+ "citationCount": 1700,
+ "influentialCitationCount": 170,
+ "isOpenAccess": true,
+ "openAccessPdf": {
+  "url": "https://arxiv.org/pdf/2205.14135",
+  "status": "GREEN"
+ },
+ "fieldsOfStudy": [
+  "Computer Science"
+ ],
+ "publicationTypes": [
+  "JournalArticle",
+  "Conference"
+ ],
+ "journal": {
+  "name": "Neural Information Processing Systems"
+ },
+ "authors": [
+  {
+   "authorId": "1000",
+   "name": "Tri Dao"
+  },
+  {
+   "authorId": "1001",
+   "name": "Daniel Y. Fu"
+  },
+  {
+   "authorId": "1002",
+   "name": "Stefano Ermon"
+  },
+  {
+   "authorId": "1003",
+   "name": "Atri Rudra"
+  },
+  {
+   "authorId": "1004",
+   "name": "Christopher Ré"
+  }
+ ],
+ "tldr": {
+  "model": "tldr@v2.0.0",
+  "text": "FlashAttention is an IO-aware exact attention algorithm that uses tiling to reduce memory reads/writes."
+ }
+}

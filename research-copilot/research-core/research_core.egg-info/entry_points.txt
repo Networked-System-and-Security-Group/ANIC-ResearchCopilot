@@ -1,0 +1,3 @@
+[console_scripts]
+rc-corpus-mcp = research_core.mcp.corpus_server:main
+rc-exp-mcp = research_core.mcp.exp_server:main

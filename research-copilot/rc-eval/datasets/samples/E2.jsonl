@@ -1,0 +1,1 @@
+{"id": "e2-1", "paper": {"pdf": "corpus/fastattn.pdf"}, "tables": [{"caption": "Results on ImageNet", "cells": [{"row": "FastAttn", "col": "Acc", "text": "78.4"}, {"row": "Linformer", "col": "Acc", "text": "74.1"}, {"row": "Performer", "col": "Speed", "text": "1.4x"}]}], "formulas": ["L = - Σ y log p + λ ||w||^2"], "captions": ["Overview of the FastAttn tiling scheme"]}

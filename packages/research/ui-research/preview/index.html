@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>ResearchCopilot 视图预览</title>
+  <style>
+    body { margin: 0; font-family: var(--dsw-font-family); background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #1a1a1a); font-size: 14px; }
+    .frame { box-sizing: border-box; padding: 16px; }
+    .frame[data-width='sidebar'] { width: 460px; border-right: 1px solid var(--dsw-alias-border-l2, #e5e5e5); }
+    .frame[data-width='main'] { width: 1100px; }
+    .frame[data-width='chat'] { width: 820px; }
+    .caption { font: 12px/1.4 var(--dsw-font-family); color: #888; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="./main.tsx"></script>
+</body>
+</html>

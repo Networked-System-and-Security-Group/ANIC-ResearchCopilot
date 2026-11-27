@@ -1,0 +1,33 @@
+graph: chat-mentor
+version: 1
+mode: chat
+title: 启发式导师
+budget_depth: quick
+stages:
+  - id: M1-clarify
+    type: dialog
+    title: 澄清方向
+    addresses: [CH6]
+    goal: 以提问引导研究者说清研究对象、想解决的问题、范围与怎样算做成；每轮只问一两个最关键的问题；把研究者说清或同意的内容用 rc_qcard_update 写入研究问题卡，未定的放 open_points；研究对象与问题写明后提交
+    outputs: [qcard]
+    gates: [qcard_core]
+    max_rounds: 6
+  - id: M2-literature
+    type: dialog
+    title: 文献追问
+    addresses: [CH5, CH6]
+    goal: 每次追问前做轻量检索（课题语料与学术 API，每次不超过 5 篇），用命中的工作追问“这个方向已有某项工作做过，区别在哪里”；把最相近的工作及区别（附论文或证据 ID）写入问题卡；反对须引用文献
+    outputs: [qcard]
+    gates: [qcard_nearest]
+    max_rounds: 6
+  - id: M3-card
+    type: agent
+    title: 确认研究问题卡
+    addresses: [CH6]
+    goal: 问题卡完整后提交并附决策卡（建议按此问题卡进入深度调研，备选为继续收窄或换方向）；研究者确认后用 rc_handoff 交接 Deep Research（refs 带问题卡 ID），随即 rc_run_start(mode="research", inputs={topic, scope, focus, qcard}) 按交接启动调研。对话运行停在决策卡或已无进行中的阶段时会被这次启动自动接管，返回值 replaced 给出旧 run_id，无需 replace_active；对话仍有进行中的阶段（用户中途改主意）时才带 replace_active=true 显式暂停
+    outputs: [qcard]
+    gates: [qcard_complete]
+    checkpoint: {policies: [guided, standard, autonomous], ask: 请确认研究问题卡, nature: [direction]}
+    max_rounds: 3
+finalize: none
+anytime_levels: {Q1-card: M3-card}

@@ -1,0 +1,3 @@
+{"id": "e6-1", "task": "answer", "question": "用一句话回答：什么是注意力机制？", "faults": [{"target": "llm", "kind": "429", "every": 1, "limit": 2}]}
+{"id": "e6-2", "task": "answer", "question": "用一句话回答：什么是 IO 感知？", "faults": [{"target": "llm", "kind": "garbage", "every": 1, "limit": 1}]}
+{"id": "e6-3", "task": "parse", "corpus": [{"pdf": "corpus/fastattn.pdf"}], "faults": [{"target": "pdf", "kind": "corrupt"}]}

@@ -1,0 +1,29 @@
+graph: generic
+version: 1
+mode: generic
+title: 通用任务
+budget_depth: quick
+stages:
+  - id: G1-plan
+    type: agent
+    title: 计划
+    addresses: [CH6]
+    goal: 把任务拆成待办（todo），写清每步的产出与完成标准
+    outputs: [plan]
+    gates: [submitted]
+  - id: G2-execute
+    type: agent
+    title: 执行
+    addresses: [CH6, CH7]
+    goal: 按待办执行；事实性内容按证据合约标注并核验
+    outputs: [deliverable]
+    gates: [submitted]
+  - id: G3-check
+    type: agent
+    title: 自检
+    addresses: [CH6]
+    goal: 对照任务要求逐条自检，未满足的说明原因
+    outputs: [checklist]
+    gates: [submitted]
+finalize: none
+anytime_levels: {G-plan: G1-plan, G-draft: G2-execute, G-checked: G3-check}

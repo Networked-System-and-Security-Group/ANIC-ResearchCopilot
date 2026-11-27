@@ -1,0 +1,16 @@
+graph: chat
+version: 1
+mode: chat
+title: 研究对话
+budget_depth: quick
+stages:
+  - id: C1-answer
+    type: agent
+    title: 回答
+    addresses: [CH1, CH3, CH4]
+    goal: rc_triage 判定档位与路线；检索课题语料，用 [[EV-…]] 标注事实句；多跳问题调用 rc_reason；用 rc_answer 核验并渲染，提交 answer_id
+    outputs: [answer_id]
+    gates: [answer_verified]
+    max_rounds: 2
+finalize: none
+anytime_levels: {A1-answer: C1-answer}

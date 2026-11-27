@@ -1,0 +1,228 @@
+{
+ "meta": {
+  "count": 40,
+  "db_response_time_ms": 12,
+  "page": 1,
+  "per_page": 25
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W4380000004",
+   "doi": "https://doi.org/10.48550/arxiv.2307.08691",
+   "display_name": "FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning",
+   "publication_year": 2023,
+   "publication_date": "2023-05-27",
+   "ids": {
+    "openalex": "https://openalex.org/W4380000004",
+    "doi": "https://doi.org/10.48550/arxiv.2307.08691"
+   },
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A500000000",
+      "display_name": "Tri Dao",
+      "orcid": "https://orcid.org/0000-0001-0000-0001"
+     },
+     "institutions": [],
+     "raw_author_name": "Tri Dao"
+    }
+   ],
+   "primary_location": {
+    "is_oa": true,
+    "landing_page_url": "https://arxiv.org/abs/2307.08691",
+    "pdf_url": "https://arxiv.org/pdf/2307.08691",
+    "source": {
+     "id": "https://openalex.org/S4306400194",
+     "display_name": "arXiv (Cornell University)",
+     "type": "repository"
+    }
+   },
+   "best_oa_location": {
+    "is_oa": true,
+    "landing_page_url": "https://arxiv.org/abs/2307.08691",
+    "pdf_url": "https://arxiv.org/pdf/2307.08691",
+    "source": {
+     "id": "https://openalex.org/S4306400194",
+     "display_name": "arXiv (Cornell University)",
+     "type": "repository"
+    }
+   },
+   "open_access": {
+    "is_oa": true,
+    "oa_status": "green",
+    "oa_url": "https://arxiv.org/pdf/2307.08691",
+    "any_repository_has_fulltext": true
+   },
+   "cited_by_count": 800,
+   "referenced_works_count": 0,
+   "abstract_inverted_index": null,
+   "type": "preprint",
+   "primary_topic": {
+    "display_name": "Efficient Transformers",
+    "field": {
+     "display_name": "Computer Science"
+    }
+   }
+  },
+  {
+   "id": "https://openalex.org/W4281485151",
+   "doi": "https://doi.org/10.48550/arxiv.2205.14135",
+   "display_name": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+   "publication_year": 2022,
+   "publication_date": "2022-05-27",
+   "ids": {
+    "openalex": "https://openalex.org/W4281485151",
+    "doi": "https://doi.org/10.48550/arxiv.2205.14135"
+   },
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A500000000",
+      "display_name": "Tri Dao",
+      "orcid": "https://orcid.org/0000-0001-0000-0001"
+     },
+     "institutions": [],
+     "raw_author_name": "Tri Dao"
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A500000001",
+      "display_name": "Daniel Y. Fu",
+      "orcid": null
+     },
+     "institutions": [],
+     "raw_author_name": "Daniel Y. Fu"
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A500000002",
+      "display_name": "Stefano Ermon",
+      "orcid": null
+     },
+     "institutions": [],
+     "raw_author_name": "Stefano Ermon"
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A500000003",
+      "display_name": "Atri Rudra",
+      "orcid": null
+     },
+     "institutions": [],
+     "raw_author_name": "Atri Rudra"
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A500000004",
+      "display_name": "Christopher Ré",
+      "orcid": null
+     },
+     "institutions": [],
+     "raw_author_name": "Christopher Ré"
+    }
+   ],
+   "primary_location": {
+    "is_oa": true,
+    "landing_page_url": "https://arxiv.org/abs/2205.14135",
+    "pdf_url": "https://arxiv.org/pdf/2205.14135",
+    "source": {
+     "id": "https://openalex.org/S4306400194",
+     "display_name": "arXiv (Cornell University)",
+     "type": "repository"
+    }
+   },
+   "best_oa_location": {
+    "is_oa": true,
+    "landing_page_url": "https://arxiv.org/abs/2205.14135",
+    "pdf_url": "https://arxiv.org/pdf/2205.14135",
+    "source": {
+     "id": "https://openalex.org/S4306400194",
+     "display_name": "arXiv (Cornell University)",
+     "type": "repository"
+    }
+   },
+   "open_access": {
+    "is_oa": true,
+    "oa_status": "green",
+    "oa_url": "https://arxiv.org/pdf/2205.14135",
+    "any_repository_has_fulltext": true
+   },
+   "cited_by_count": 1500,
+   "referenced_works_count": 3,
+   "abstract_inverted_index": {
+    "Transformers": [
+     0
+    ],
+    "are": [
+     1,
+     16
+    ],
+    "slow": [
+     2
+    ],
+    "and": [
+     3,
+     11
+    ],
+    "memory-hungry": [
+     4
+    ],
+    "on": [
+     5
+    ],
+    "long": [
+     6
+    ],
+    "sequences,": [
+     7
+    ],
+    "since": [
+     8
+    ],
+    "the": [
+     9
+    ],
+    "time": [
+     10
+    ],
+    "memory": [
+     12
+    ],
+    "complexity": [
+     13
+    ],
+    "of": [
+     14
+    ],
+    "self-attention": [
+     15
+    ],
+    "quadratic": [
+     17
+    ],
+    "in": [
+     18
+    ],
+    "sequence": [
+     19
+    ],
+    "length.": [
+     20
+    ]
+   },
+   "type": "preprint",
+   "primary_topic": {
+    "display_name": "Efficient Transformers",
+    "field": {
+     "display_name": "Computer Science"
+    }
+   }
+  }
+ ]
+}

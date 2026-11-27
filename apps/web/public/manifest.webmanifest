@@ -1,0 +1,15 @@
+{
+  "name": "ResearchCopilot",
+  "short_name": "ResearchCopilot",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

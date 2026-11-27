@@ -1,0 +1,82 @@
+graph: experiment
+version: 1
+mode: experiment
+title: 实验评估
+budget_depth: standard
+shares: {X0-spec: 0.05, X1-plan: 0.05, X2-env: 0.02, X3-implement: 0.3, X4-selftest: 0.12, X5-run: 0.05, X6-review: 0.18, X7-analyze: 0.08, X8-report: 0.15}
+degradable: [X6-review]
+stages:
+  - id: X0-spec
+    type: agent
+    title: 实验契约
+    addresses: [CH10]
+    goal: 写 ExperimentSpec：问题、假设与证伪判据、数据、基线与简单替代对照、指标与最小有意义差、各方法对等的调参预算、评测代码位置（eval/，确认时锁定）、复现目标（单元格证据）与消融项、种子、算力等级、成功判据、停止规则
+    outputs: [experiments/<xid>/spec.json]
+    gates: [spec_has_falsifiers, spec_has_simple_baseline, tuning_fair]
+    checkpoint: {policies: [guided, standard], ask: 请确认实验契约, nature: [direction, irreversible], on_confirm: exp.lock_eval}
+  - id: X1-plan
+    type: agent
+    title: 方案
+    addresses: [CH6]
+    goal: 实现方案、文件布局、自检清单、环境方案、可行性与算力等级（plan mode）
+    outputs: [experiments/<xid>/protocol.md]
+    gates: [protocol_exists]
+    checkpoint: {policies: [guided, standard, autonomous], ask: 算力审批（C 级及以上必须）, when: compute_tier_c_or_above, nature: [cost]}
+  - id: X2-env
+    type: pipeline
+    title: 环境
+    pipeline: exp_env
+    addresses: [CH7]
+    goal: 构建容器镜像（构建联网、运行断网）或连接 SSH 主机；记录环境清单
+    outputs: [experiments/<xid>/env.json]
+    gates: [env_ready]
+  - id: X3-implement
+    type: agent
+    title: 实现
+    goal: 在 experiments/<xid>/src 内小步实现
+    outputs: [experiments/<xid>/src]
+    gates: [code_snapshot]
+  - id: X4-selftest
+    type: pipeline
+    title: 自检与试跑
+    pipeline: exp_selftest
+    addresses: [CH7]
+    goal: 通用自检 + 确认测试 + 期望判定；小规模单种子试跑并估计耗时
+    outputs: [experiments/<xid>/selftest.json]
+    gates: [selftest_passed, pilot_within_budget]
+    max_rounds: 3
+  - id: X5-run
+    type: pipeline
+    title: 正式运行
+    pipeline: exp_run
+    addresses: [CH7, CH10]
+    goal: 配置×种子矩阵；指标登记；失败有界重试
+    outputs: [experiments/<xid>/runs]
+    gates: [runs_complete]
+  - id: X6-review
+    type: pipeline
+    title: 审查
+    pipeline: exp_review
+    addresses: [CH10]
+    goal: 对照契约审查代码与结果；四条件裁决
+    outputs: [experiments/<xid>/review.json]
+    gates: [review_clear]
+    max_rounds: 2
+  - id: X7-analyze
+    type: pipeline
+    title: 分析
+    pipeline: exp_analyze
+    addresses: [CH10]
+    goal: 多种子均值与置信区间、配对检验、效应量与最小有意义差比较；假设三分判定
+    outputs: [experiments/<xid>/analysis.json]
+    gates: [hypotheses_judged]
+  - id: X8-report
+    type: pipeline
+    title: 报告
+    pipeline: exp_report
+    addresses: [CH3, CH10]
+    goal: REPORT.md：数字以指标引用插入并由程序渲染；措辞强度与统计证据一致
+    outputs: [experiments/<xid>/REPORT.md]
+    gates: [report_traceable]
+finalize: assemble_experiment
+anytime_levels: {E1-spec: X0-spec, E2-selftested-code: X4-selftest, E3-results: X5-run, E4-analysis: X7-analyze, E5-report: X8-report}

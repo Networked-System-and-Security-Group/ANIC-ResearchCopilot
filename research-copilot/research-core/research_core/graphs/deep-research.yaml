@@ -1,0 +1,92 @@
+graph: deep-research
+version: 1
+mode: research
+title: 深度调研（综述）
+budget_depth: standard
+shares: {R0-brief: 0.04, R1-plan: 0.03, R2-retrieve: 0.08, R3-screen: 0.15, R4-extract: 0.25, R5-synthesize: 0.12, R6-outline: 0.05, R7-write: 0.2, R8-review: 0.08}
+degradable: [R5-synthesize, R8-review]
+stages:
+  - id: R0-brief
+    type: agent
+    title: 课题界定
+    addresses: [CH6]
+    goal: 起草研究问题、范围、纳入/排除条件与分面；把用户要求拆成原子需求，每条带用户原话
+    outputs: [brief/brief.md, brief/requirements.jsonl]
+    gates: [brief_has_scope, requirements_have_quotes]
+    checkpoint: {policies: [guided, standard], ask: 请确认课题简报与需求清单, nature: [direction]}
+    tools: [rc_add_requirements, rc_stage_submit]
+  - id: R1-plan
+    type: agent
+    title: 检索规划
+    addresses: [CH5]
+    goal: 写分面×同义词的查询矩阵、来源与年份过滤、种子论文和至少 3 篇召回探针
+    outputs: [brief/query_plan.json]
+    gates: [query_plan_valid]
+  - id: R2-retrieve
+    type: pipeline
+    title: 检索
+    pipeline: retrieve
+    addresses: [CH5, CH7]
+    goal: 多源检索、去重、有界引用滚雪球；按饱和规则停止
+    outputs: [corpus/candidates.jsonl, corpus/retrieval_report.json]
+    gates: [recall_probes_found, saturation_or_budget]
+    max_rounds: 3
+  - id: R3-screen
+    type: pipeline
+    title: 两级筛选
+    pipeline: screen
+    addresses: [CH5, CH6]
+    goal: 元数据逐需求判定；对不确定与高价值者全文定点精读后重判
+    outputs: [corpus/screening.jsonl]
+    gates: [screening_grounded]
+    checkpoint: {policies: [guided], ask: 请抽查筛选结果, nature: [evidence]}
+  - id: R4-extract
+    type: pipeline
+    title: 解析与证据抽取
+    pipeline: extract
+    addresses: [CH2, CH3]
+    goal: 多模态解析；论文卡片与证据卡（含单元格级证据）；实体规范化；缺维补抽与核验
+    outputs: [evidence/evidence.jsonl]
+    gates: [evidence_located]
+  - id: R5-synthesize
+    type: pipeline
+    title: 综合
+    pipeline: synthesize
+    addresses: [CH4]
+    goal: 方法家族、时间线、论文关系与技术脉络、核心论文、可比性对比矩阵、冲突与缺口
+    outputs: [analysis/taxonomy.json, analysis/relations.jsonl, analysis/lineage.json, analysis/core_papers.json, analysis/matrix.json, analysis/conflicts.jsonl, analysis/gaps.jsonl]
+    gates: [every_paper_classified, lineage_quoted, matrix_numbers_verified]
+    checkpoint: {policies: [guided, standard], ask: 请确认核心论文, nature: [evidence], proposal: core_papers.proposal, on_confirm: core_papers.confirm}
+  - id: R6-outline
+    type: agent
+    title: 大纲
+    addresses: [CH6]
+    goal: 论断优先的大纲（章节→关键论断→证据）与需求→章节映射；可先运行 rc_pipeline_start(kind="outline") 得到草稿再修改
+    outputs: [report/outline.json]
+    tools: [rc_pipeline_start, rc_stage_submit]
+    gates: [requirements_covered]
+    checkpoint: {policies: [guided, standard], ask: 请确认综述大纲, nature: [direction]}
+  - id: R7-write
+    type: pipeline
+    title: 写作
+    pipeline: write
+    addresses: [CH3]
+    goal: 分节句级写作、程序渲染引用、守卫与修复、覆盖补写
+    outputs: [report/survey.json, report/survey.md]
+    gates: [guards_passed]
+    max_rounds: 2
+  - id: R8-review
+    type: pipeline
+    title: 审查
+    pipeline: review
+    addresses: [CH3, CH6]
+    goal: 全局审查、逐需求符合度、最终引用核验与参考文献
+    outputs: [report/conformity.json, report/references.bib, report/evidence_map.json]
+    gates: [no_unsupported_claims]
+finalize: assemble_survey
+anytime_levels:
+  L1-screened-list: R3-screen
+  L2-evidence-digest: R4-extract
+  L3-card-draft: R5-synthesize
+  L4-survey: R7-write
+  L5-reviewed-survey: R8-review

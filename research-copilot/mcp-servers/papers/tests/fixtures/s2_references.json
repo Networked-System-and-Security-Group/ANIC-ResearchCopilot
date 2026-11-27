@@ -1,0 +1,57 @@
+{
+ "offset": 0,
+ "next": null,
+ "data": [
+  {
+   "contexts": [
+    "we build on the Transformer [52]"
+   ],
+   "intents": [
+    "background"
+   ],
+   "isInfluential": true,
+   "citedPaper": {
+    "paperId": "bb00000000000000000000000000000000000002",
+    "corpusId": 1000,
+    "externalIds": {
+     "CorpusId": 1000
+    },
+    "url": "https://www.semanticscholar.org/paper/bb00000000000000000000000000000000000002",
+    "title": "Attention is All you Need",
+    "abstract": null,
+    "venue": "Neural Information Processing Systems",
+    "publicationVenue": {
+     "id": "v1",
+     "name": "Neural Information Processing Systems",
+     "type": "conference"
+    },
+    "year": 2017,
+    "publicationDate": "2017-05-27",
+    "referenceCount": 60,
+    "citationCount": 90000,
+    "influentialCitationCount": 9000,
+    "isOpenAccess": false,
+    "openAccessPdf": {
+     "url": "",
+     "status": null
+    },
+    "fieldsOfStudy": [
+     "Computer Science"
+    ],
+    "publicationTypes": [
+     "JournalArticle",
+     "Conference"
+    ],
+    "journal": {
+     "name": "Neural Information Processing Systems"
+    },
+    "authors": [
+     {
+      "authorId": "1000",
+      "name": "Ashish Vaswani"
+     }
+    ]
+   }
+  }
+ ]
+}

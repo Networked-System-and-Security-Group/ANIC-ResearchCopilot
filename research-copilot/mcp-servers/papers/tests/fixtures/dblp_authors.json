@@ -1,0 +1,24 @@
+{
+ "result": {
+  "hits": {
+   "@total": "1",
+   "hit": [
+    {
+     "info": {
+      "author": "Tri Dao",
+      "url": "https://dblp.org/pid/220/3289",
+      "aliases": {
+       "alias": "Tri Dao 0001"
+      },
+      "notes": {
+       "note": {
+        "@type": "affiliation",
+        "text": "Princeton University, NJ, USA"
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

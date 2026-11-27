@@ -1,0 +1,22 @@
+{
+ "total": 1,
+ "offset": 0,
+ "data": [
+  {
+   "authorId": "24593911",
+   "name": "Tri Dao",
+   "affiliations": [
+    "Princeton University"
+   ],
+   "paperCount": 45,
+   "citationCount": 12000,
+   "hIndex": 22,
+   "url": "https://www.semanticscholar.org/author/24593911",
+   "externalIds": {
+    "DBLP": [
+     "Tri Dao"
+    ]
+   }
+  }
+ ]
+}

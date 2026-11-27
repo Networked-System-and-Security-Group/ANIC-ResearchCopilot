@@ -1,0 +1,69 @@
+# ResearchCopilot 扩展 overlay：文献检索与 research-core MCP 服务器（不含任何密钥）
+#
+# 用法（叠在模型配置之后，--patch 可重复，且要写在 --no-open 等应用参数之前）：
+#   dsh --profile headless \
+#     --patch /root/.dsh/research-copilot/gateway.overlay.yml \
+#     --patch /workspace/ReserchCopilot/research-copilot/cordis.yml "任务"
+#
+# 目录位置默认 /workspace/ReserchCopilot/research-copilot；放在别处时设置环境变量 RC_EXT_DIR
+# （可写进 ~/.dsh/.env）。可选密钥 S2_API_KEY / OPENALEX_API_KEY 也放 ~/.dsh/.env：名字含 KEY 的变量
+# 不会自动传给子进程，所以下面显式转交。
+- insert:
+    - id: mcp-papers
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: papers
+        transport: stdio
+        command: !!js "(process.env.RC_EXT_DIR || '/workspace/ReserchCopilot/research-copilot') + '/.venv/bin/python'"
+        args:
+          - !!js "(process.env.RC_EXT_DIR || '/workspace/ReserchCopilot/research-copilot') + '/mcp-servers/papers/server.py'"
+        # 服务器工作目录 = agent 工作区；fetch_fulltext 只能写到这个目录之内。
+        cwd: !!js process.cwd()
+        # 下载并解析 PDF、arXiv 3 秒限速、S2 429 重试都可能超过默认的 60 秒。
+        toolCallTimeoutMs: 180000
+        env:
+          S2_API_KEY: !!js process.env.S2_API_KEY || ''
+          OPENALEX_API_KEY: !!js process.env.OPENALEX_API_KEY || ''
+          RC_CONTACT_EMAIL: !!js process.env.RC_CONTACT_EMAIL || ''
+    # research-core MCP 服务器（课题工作区、解析、证据核验、推理链、阶段图运行、后台流水线：mcp__rc__rc_*）。
+    # 与 papers 共用虚拟环境；RC_* 与文献 API 密钥显式转交。后台流水线的完成通知、状态卡注入
+    # 由 Web profile 里的 rc-orchestrator 插件提供，headless 下用 rc_pipeline_status 查询进度。
+    - id: mcp-rc
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: rc
+        transport: stdio
+        command: !!js "(process.env.RC_EXT_DIR || '/workspace/ReserchCopilot/research-copilot') + '/.venv/bin/python'"
+        args:
+          - -m
+          - research_core.mcp.corpus_server
+        cwd: !!js process.cwd()
+        toolCallTimeoutMs: 300000
+        env: !!js |-
+          ({
+            ...Object.fromEntries(Object.entries(process.env)
+              .filter(([k, v]) => typeof v === 'string' && /^(RC_|S2_API_KEY$|OPENALEX_API_KEY$)/.test(k))),
+            PYTHONPATH: (process.env.RC_EXT_DIR || '/workspace/ReserchCopilot/research-copilot') + '/research-core',
+            RC_PAPERS_DIR: (process.env.RC_EXT_DIR || '/workspace/ReserchCopilot/research-copilot') + '/mcp-servers/papers',
+          })
+
+    # research-core 实验服务器（实验契约、沙箱调试命令、运行与谱系、指标登记、运行差异：mcp__rcx__rc_exp_*）。
+    # 命令在一次性 podman/docker 容器中断网运行（A/B 级 CPU 实验可退回受限本机进程）；
+    # 长阶段（环境、自检、正式运行、审查、分析、报告）是 rc 服务器上的流水线 rc_pipeline_start(kind="exp_*")。
+    - id: mcp-rc-exp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: rcx
+        transport: stdio
+        command: !!js "(process.env.RC_EXT_DIR || '/workspace/ReserchCopilot/research-copilot') + '/.venv/bin/python'"
+        args:
+          - -m
+          - research_core.mcp.exp_server
+        cwd: !!js process.cwd()
+        toolCallTimeoutMs: 1860000
+        env: !!js |-
+          ({
+            ...Object.fromEntries(Object.entries(process.env)
+              .filter(([k, v]) => typeof v === 'string' && /^(RC_|S2_API_KEY$|OPENALEX_API_KEY$)/.test(k))),
+            PYTHONPATH: (process.env.RC_EXT_DIR || '/workspace/ReserchCopilot/research-copilot') + '/research-core',
+          })

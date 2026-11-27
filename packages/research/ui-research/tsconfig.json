@@ -1,0 +1,31 @@
+{
+  "extends": "../../../tsconfig.base.client.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    { "path": "../../../vendor/cordis" },
+    { "path": "../../api/session-controller/tsconfig.client.json" },
+    { "path": "../../api/workspace-controller/tsconfig.client.json" },
+    { "path": "../../api/remotes/tsconfig.client.json" },
+    { "path": "../../client/locale/tsconfig.client.json" },
+    { "path": "../../client/ui-slots" },
+    { "path": "../../client/ui-renderer" },
+    { "path": "../../client/ui-primitives" },
+    { "path": "../../client/ui-layout" },
+    { "path": "../../client/ui-sidebar" },
+    { "path": "../../client/ui-workspace" },
+    { "path": "../../client/ui-conversation/tsconfig.client.json" },
+    { "path": "../../client/ui-chat/tsconfig.client.json" },
+    { "path": "../../client/ui-sidebar-right" },
+    { "path": "../../client/resources" },
+    { "path": "../../typert/protocol" },
+    { "path": "../../util/workspace-path" },
+    { "path": "../../core/session" },
+    { "path": "../../workspace/workspace" }
+  ]
+}

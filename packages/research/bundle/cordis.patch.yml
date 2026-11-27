@@ -1,0 +1,270 @@
+# ResearchCopilot bundle, layer 1 of 2 (applied after @deepseek-ai/dsh-base and
+# @deepseek-ai/dsh-web-app; the profile's own cordis.patch.yml — where the Web
+# settings pages save — still applies after this file, so UI edits win).
+#
+# 1. Turn off every DeepSeek-specific service and every row that uploads logs,
+#    feedback, or usage to DeepSeek. Rows are disabled, not deleted, so a later
+#    upstream reorder cannot silently bring one back.
+# 2. Model access: one OpenAI-compatible route read from the environment
+#    (RC_LLM_*), plus whatever the user adds under Settings → Models.
+# 3. Web search only through a provider the user configures (Exa when
+#    EXA_API_KEY is set); fetch stays local HTTP.
+# 4. The papers and research-core MCP servers, the rc-orchestrator host
+#    adapter, and the ResearchCopilot Web UI.
+# The four research presets live in presets.patch.yml.
+
+# ── 1. DeepSeek services and reporting: off ─────────────────────────────────
+
+# DeepSeek model adapters (official API key route and account route) and the
+# DeepSeek-only request wire extensions.
+- id: llm-deepseek
+  disabled: true
+
+- id: llm-deepseek-account
+  disabled: true
+
+- id: deepseek-llm-api-extensions
+  disabled: true
+
+# DeepSeek account sign-in (platform.deepseek.com) and its Web settings/controller.
+- id: deepseek-account
+  disabled: true
+
+- id: account-controller
+  disabled: true
+
+- id: ui-settings-account
+  disabled: true
+
+# Incremental session-log upload alongside official DeepSeek API requests, and
+# its settings switch.
+- id: session-log-deepseek
+  disabled: true
+
+- id: ui-settings-session-log
+  disabled: true
+
+# Plugin inventory sent in DeepSeek API request headers.
+- id: plugin-package-inventory-deepseek
+  disabled: true
+
+# OpenTelemetry export of session-log prefixes to dsh-otel-collector.deepseeksvc.com
+# (triggered by message feedback), the shared OTel service, and the Desktop
+# product-usage telemetry and analytics rows.
+- id: session-telemetry-otel
+  disabled: true
+
+- id: otel
+  disabled: true
+
+- id: desktop-product-telemetry
+  disabled: true
+
+- id: product-analytics
+  disabled: true
+
+# Message ratings / feedback dialog and the /feedback command: their purpose is
+# reporting conversations upstream.
+- id: message-feedback
+  disabled: true
+
+- id: ui-message-feedback
+  disabled: true
+
+- id: command-feedback
+  disabled: true
+
+# DeepSeek web search backend and its settings card.
+- id: web-search-deepseek
+  disabled: true
+
+- id: ui-settings-web-search
+  disabled: true
+
+# Official DeepSeek brand occupants (replaced by @research-copilot/dsh-client-ui-research).
+- id: ui-brand-official
+  disabled: true
+
+# Model-visible identity: no "You are an AI agent powered by DeepSeek Harness."
+# opener (presets bring their own persona), and no DSH developer orientation
+# (harness checkout path, Web GUI HMR notes) in research sessions — it would
+# make the model introduce itself as DeepSeek Harness in answers.
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    personaSuffix: Your working directory is {{cwd}}.
+    personaPrefix: >-
+      You are a research and coding assistant powered by the {{model}} model.
+
+- id: web-runtime
+  config:
+    openBrowser: !!js ctx.webStartup.openBrowser
+    printUrl: true
+    publicUrl: !!js ctx.webStartup.publicUrl
+    surfaceContext: false
+    trustedHosts: !!js ctx.webStartup.trustedHosts
+
+# ── 2. Model access ─────────────────────────────────────────────────────────
+
+# One OpenAI-compatible route from the environment. Unset RC_LLM_BASE_URL →
+# no route here; add providers under Settings → Models instead (that page saves
+# to the profile patch, which overrides this row).
+#   RC_LLM_BASE_URL   e.g. https://gateway.example.com/v1        (required)
+#   RC_LLM_API_KEY    bearer key, resolved per request (never written to files)
+#   RC_LLM_MODELS     comma-separated model ids, e.g. gpt-4.1,qwen-max  (or RC_LLM_MODEL)
+#   RC_LLM_PROVIDER   route id (default rc-gateway)
+#   RC_LLM_NAME       display name (default "Research Gateway")
+#   RC_LLM_API        openai-completions (default) | openai-responses | anthropic-messages
+#   RC_LLM_CONTEXT_WINDOW / RC_LLM_MAX_TOKENS  model capacity (defaults 131072 / 16384)
+#   catalogExclude: installed pi-ai catalog routes the Models page must not
+#   offer (the DeepSeek route); custom OpenAI/Anthropic-compatible APIs stay.
+- id: llm-pi-ai
+  config:
+    catalogExclude:
+      - deepseek
+    providers: !!js |-
+      (process.env.RC_LLM_BASE_URL ? {
+        [process.env.RC_LLM_PROVIDER || 'rc-gateway']: {
+          displayName: process.env.RC_LLM_NAME || 'Research Gateway',
+          api: process.env.RC_LLM_API || 'openai-completions',
+          baseURL: process.env.RC_LLM_BASE_URL,
+          apiKeyEnv: 'RC_LLM_API_KEY',
+          models: (process.env.RC_LLM_MODELS || process.env.RC_LLM_MODEL || 'default')
+            .split(',').map(id => id.trim()).filter(id => id !== '')
+            .map(id => ({
+              id,
+              contextWindow: Number(process.env.RC_LLM_CONTEXT_WINDOW) || 131072,
+              maxTokens: Number(process.env.RC_LLM_MAX_TOKENS) || 16384,
+            })),
+        },
+      } : {})
+
+# Default model of new sessions: the first RC_LLM model on the route above. A
+# model picked in the composer is saved to the profile patch and wins.
+- id: agent-default-model
+  config:
+    provider: !!js process.env.RC_LLM_PROVIDER || 'rc-gateway'
+    model: !!js (process.env.RC_LLM_MODELS || process.env.RC_LLM_MODEL || 'default').split(',')[0].trim()
+
+# ── 3. Web search / fetch ───────────────────────────────────────────────────
+
+# No pinned search provider: the single available backend is picked
+# automatically (Exa below when EXA_API_KEY is set; otherwise search is
+# unavailable and only fetch works). Literature search goes through papers MCP.
+- id: web
+  config:
+    fetchProvider: http
+
+- insert:
+    - id: web-search-exa
+      name: '@deepseek-ai/dsh-web-search-exa'
+      disabled: !!js "!process.env.EXA_API_KEY"
+
+# ── 4. Research services and UI ─────────────────────────────────────────────
+
+# Default preset of new Web sessions: the research Chat mode.
+- id: agent-preset-registry
+  config:
+    default: rc-chat
+
+- insert:
+    # Literature search MCP server (Python, research-copilot/mcp-servers/papers).
+    # RC_EXT_DIR = the research-copilot directory (set by research-copilot/start-web.sh);
+    # the row stays off until setup.sh has created its virtualenv.
+    # fetch_fulltext may only write below RC_PAPERS_WRITE_ROOT (default: home
+    # directory), so agents pass absolute paths inside their session workspace.
+    - id: mcp-papers
+      name: '@deepseek-ai/dsh-mcp-client'
+      disabled: !!js |-
+        !process.env.RC_EXT_DIR
+          || !process.getBuiltinModule('node:fs').existsSync(process.env.RC_EXT_DIR + '/.venv/bin/python')
+      config:
+        serverName: papers
+        transport: stdio
+        command: !!js process.env.RC_EXT_DIR + '/.venv/bin/python'
+        args:
+          - !!js process.env.RC_EXT_DIR + '/mcp-servers/papers/server.py'
+        cwd: !!js process.env.RC_PAPERS_WRITE_ROOT || process.getBuiltinModule('node:os').homedir()
+        toolCallTimeoutMs: 180000
+        env:
+          RC_PAPERS_WRITE_ROOT: !!js process.env.RC_PAPERS_WRITE_ROOT || process.getBuiltinModule('node:os').homedir()
+          S2_API_KEY: !!js process.env.S2_API_KEY || ''
+          OPENALEX_API_KEY: !!js process.env.OPENALEX_API_KEY || ''
+          RC_CONTACT_EMAIL: !!js process.env.RC_CONTACT_EMAIL || ''
+
+    # research-core MCP server (Python, research-copilot/research-core): topic
+    # workspace, multimodal parsing, evidence and verification, reasoning
+    # chains, stage-graph runs, and background pipelines (mcp__rc__rc_*). It
+    # shares the papers virtualenv (setup.sh installs both) and reaches the
+    # papers library in-process for imports. Agents pass their working
+    # directory as `workspace`; the model gateway comes from the same RC_LLM_*
+    # variables (RC_MODEL_<ROLE> routes roles to other models). Variables whose
+    # names contain KEY are not inherited by MCP children, so every RC_* and
+    # the literature API keys are handed over explicitly.
+    - id: mcp-rc
+      name: '@deepseek-ai/dsh-mcp-client'
+      disabled: !!js |-
+        !process.env.RC_EXT_DIR
+          || !process.getBuiltinModule('node:fs').existsSync(process.env.RC_EXT_DIR + '/.venv/bin/python')
+          || !process.getBuiltinModule('node:fs').existsSync(process.env.RC_EXT_DIR + '/research-core/research_core')
+      config:
+        serverName: rc
+        transport: stdio
+        command: !!js process.env.RC_EXT_DIR + '/.venv/bin/python'
+        args:
+          - -m
+          - research_core.mcp.corpus_server
+        cwd: !!js process.env.RC_PAPERS_WRITE_ROOT || process.getBuiltinModule('node:os').homedir()
+        # Parsing a long PDF or waiting on a reasoning chain (rc_reason waits up
+        # to 150 s before going to the background) can exceed the default.
+        toolCallTimeoutMs: 300000
+        env: !!js |-
+          ({
+            ...Object.fromEntries(Object.entries(process.env)
+              .filter(([k, v]) => typeof v === 'string' && /^(RC_|S2_API_KEY$|OPENALEX_API_KEY$)/.test(k))),
+            PYTHONPATH: process.env.RC_EXT_DIR + '/research-core',
+            RC_PAPERS_DIR: process.env.RC_EXT_DIR + '/mcp-servers/papers',
+            RC_PAPERS_WRITE_ROOT: process.env.RC_PAPERS_WRITE_ROOT || process.getBuiltinModule('node:os').homedir(),
+          })
+
+    # research-core experiments (mcp__rcx__rc_exp_*): the experiment contract,
+    # sandboxed debug commands, runs and lineage, registered metrics and run
+    # diffs. Commands run in one-shot podman/docker containers without network
+    # (tier A/B CPU work may fall back to a restricted local process). The long
+    # experiment stages are pipelines on the rc server (rc_pipeline_start
+    # kind=exp_*). Same environment hand-over as mcp-rc.
+    - id: mcp-rc-exp
+      name: '@deepseek-ai/dsh-mcp-client'
+      disabled: !!js |-
+        !process.env.RC_EXT_DIR
+          || !process.getBuiltinModule('node:fs').existsSync(process.env.RC_EXT_DIR + '/.venv/bin/python')
+          || !process.getBuiltinModule('node:fs').existsSync(process.env.RC_EXT_DIR + '/research-core/research_core/exp')
+      config:
+        serverName: rcx
+        transport: stdio
+        command: !!js process.env.RC_EXT_DIR + '/.venv/bin/python'
+        args:
+          - -m
+          - research_core.mcp.exp_server
+        cwd: !!js process.env.RC_PAPERS_WRITE_ROOT || process.getBuiltinModule('node:os').homedir()
+        # rc_exp_exec waits for its sandboxed command (capped at 30 min).
+        toolCallTimeoutMs: 1860000
+        env: !!js |-
+          ({
+            ...Object.fromEntries(Object.entries(process.env)
+              .filter(([k, v]) => typeof v === 'string' && /^(RC_|S2_API_KEY$|OPENALEX_API_KEY$)/.test(k))),
+            PYTHONPATH: process.env.RC_EXT_DIR + '/research-core',
+            RC_PAPERS_DIR: process.env.RC_EXT_DIR + '/mcp-servers/papers',
+            RC_PAPERS_WRITE_ROOT: process.env.RC_PAPERS_WRITE_ROOT || process.getBuiltinModule('node:os').homedir(),
+          })
+
+    # Host adapter for research-core: background pipelines as dsh jobs, the
+    # run state card in each request, run state for the Web UI, a one-time
+    # reminder when an agent stops mid-stage, and refusal of blind retries.
+    - id: rc-orchestrator
+      name: '@research-copilot/dsh-rc-orchestrator'
+
+    # Brand slots, favicon, and the four mode entries (Chat, Deep Research,
+    # Experimental evaluation, Idea) with their landing pages.
+    - id: ui-research
+      name: '@research-copilot/dsh-client-ui-research'
