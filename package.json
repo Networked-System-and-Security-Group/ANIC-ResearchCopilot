@@ -49,7 +49,6 @@
     "typecheck:contracts-ready": "tsc -b tsconfig.client.json",
     "duplication": "jscpd --config .jscpd.json packages scripts",
     "build:native-system": "tsx native/system/scripts/build.ts --host-addon-only",
-    "migrate:packed-session-fixtures": "tsx scripts/migrate-packed-session-fixtures.ts",
     "migrate:sessions-to-v4": "tsx scripts/migrate-sessions-to-v4.ts",
     "check:all": "tsx scripts/run-gates.ts check-all",
     "check:windows-wine": "bash scripts/wine-windows-gates.sh",
